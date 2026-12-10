@@ -42,6 +42,7 @@ namespace Echo
         public void SetDamping(int x, int y, float perSecond) => damping[Index(x, y)] = perSecond;
         public void AddDamping(int x, int y, float perSecond) => damping[Index(x, y)] += perSecond;
         public float ValueAt(int x, int y) => u[Index(x, y)];
+        public float[] Values => u;          // current pressure (the array is swapped every substep: read, don't keep)
 
         public Vector2 CellCenter(int x, int y) => Origin + new Vector2((x + 0.5f) * CellSize, (y + 0.5f) * CellSize);
         public Vector2Int CellOf(Vector2 world)

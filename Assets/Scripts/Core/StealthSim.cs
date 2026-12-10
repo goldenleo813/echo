@@ -163,14 +163,17 @@ namespace Echo
             if (input.Throw && p.Pebbles > 0)
             {
                 p.Pebbles--;
-                var to = p.Position + Vector2.ClampMagnitude(input.ThrowTarget - p.Position, Player.ThrowRange);
-                to = FirstSolid(p.Position, to);
+                var to = ThrowLanding(p.Position, input.ThrowTarget);
                 float dist = (to - p.Position).magnitude;
                 Pebbles.Add(new Pebble { From = p.Position, To = to, Born = Time, Duration = 0.22f + dist * 0.055f });
             }
         }
 
         public static float SurfaceFactor(Tile t) => t == Tile.Carpet ? 0.42f : t == Tile.Grate ? 2.1f : t == Tile.Curtain ? 0.6f : 1f;
+
+        // Where a pebble thrown at target would come down: within range, short of the first wall.
+        public Vector2 ThrowLanding(Vector2 from, Vector2 target) =>
+            FirstSolid(from, from + Vector2.ClampMagnitude(target - from, Player.ThrowRange));
 
         // Pebbles fly over curtains but stop short of walls.
         Vector2 FirstSolid(Vector2 from, Vector2 to)

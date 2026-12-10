@@ -14,7 +14,7 @@ namespace Echo
     public sealed class Level
     {
         public const int CellsPerTile = 6;
-        public const float WallAbsorption = 30f;
+        public const float WallAbsorption = 40f;
 
         public readonly int Width, Height;
         readonly Tile[] tiles;
@@ -153,6 +153,8 @@ namespace Echo
                     if (f.IsSolid(x, y)) continue;
                     if (f.IsSolid(x - 1, y) || f.IsSolid(x + 1, y) || f.IsSolid(x, y - 1) || f.IsSolid(x, y + 1))
                         f.AddDamping(x, y, WallAbsorption);
+                    else if (f.IsSolid(x - 2, y) || f.IsSolid(x + 2, y) || f.IsSolid(x, y - 2) || f.IsSolid(x, y + 2))
+                        f.AddDamping(x, y, WallAbsorption * 0.5f);     // graded, so the layer itself doesn't reflect
                 }
             return f;
         }

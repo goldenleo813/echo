@@ -51,7 +51,7 @@ namespace Echo
                     "#......#..............#......#",
                     "##############################",
                 },
-                Guards = new[] { new GuardSpec('A', GuardKind.Flashlight, "", Vector2.left) },
+                Guards = new[] { new GuardSpec('A', GuardKind.Flashlight, "", Vector2.down) },
             },
             new Mission
             {
