@@ -40,6 +40,7 @@ namespace Echo
         public bool IsSolid(int x, int y) => !InBounds(x, y) || solid[Index(x, y)];
         public void SetSolid(int x, int y, bool value) { int i = Index(x, y); solid[i] = value; if (value) { u[i] = prev[i] = 0f; } }
         public void SetDamping(int x, int y, float perSecond) => damping[Index(x, y)] = perSecond;
+        public void AddDamping(int x, int y, float perSecond) => damping[Index(x, y)] += perSecond;
         public float ValueAt(int x, int y) => u[Index(x, y)];
 
         public Vector2 CellCenter(int x, int y) => Origin + new Vector2((x + 0.5f) * CellSize, (y + 0.5f) * CellSize);
