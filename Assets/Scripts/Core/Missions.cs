@@ -30,7 +30,7 @@ namespace Echo
             new Mission
             {
                 Name = "LIGHTS OUT",
-                Brief = "It is pitch dark. You only see what sound touches.\nCLAP to light the room up. Guards hear it too.",
+                Brief = "Pitch dark. You see what sound touches, and only for a while. CLAP to look again.\nRings turn amber where a guard could hear them.",
                 StartPebbles = 0,
                 Map = new[]
                 {
@@ -82,7 +82,7 @@ namespace Echo
             new Mission
             {
                 Name = "MISDIRECTION",
-                Brief = "THROW a pebble to make a sound somewhere else.\nGuards walk to where they think it came from.",
+                Brief = "THROW a pebble to make a sound somewhere else. Guards walk to where they think it came from.\nDoors creak (SNEAK to ease them open) and swing shut. What you saw may no longer be true.",
                 StartPebbles = 1,
                 Map = new[]
                 {
@@ -91,11 +91,11 @@ namespace Echo
                     "#....#...............#...*...#",
                     "#....#.......####....#.......#",
                     "#....#.......#..#....#.......#",
-                    "#....#.......#..#....##.######",
+                    "#....#.......#..#....##+######",
                     "#....#####.###..###.....A....#",
                     "#...............#............#",
                     "#....#####.###..###.....1....#",
-                    "#....#.......#..#....##.######",
+                    "#....#.......#..#....##+######",
                     "#....#.......#..#....#.......#",
                     "#....#...o...####....#...X...#",
                     "#....#...............#.......#",
@@ -108,7 +108,7 @@ namespace Echo
             new Mission
             {
                 Name = "LISTENERS",
-                Brief = "These guards are blind. They hunt by sound alone,\nand you only see them when they move. Machines drown out footsteps.",
+                Brief = "These guards are blind: they hunt by sound, and you see them only when they move.\nThe steam vent's roar drowns out your steps. Watch the static, move while it hisses.",
                 StartPebbles = 1,
                 Map = new[]
                 {
@@ -122,8 +122,8 @@ namespace Echo
                     "#..............,,,.....2.....#",
                     "#.......###.###.###..........#",
                     "###.#####.........####.#######",
-                    "#.......#....M....#..........#",
-                    "#...B...#.........#..*....M..#",
+                    "#.......#....M....#.....V....#",
+                    "#...B...#.........#..*.......#",
                     "#.......#....3....#..........#",
                     "#...4...#.........#....X.....#",
                     "#.......#.........#..........#",
@@ -134,7 +134,7 @@ namespace Echo
             new Mission
             {
                 Name = "ECHO CHAMBER",
-                Brief = "Curtains swallow sound and stop flashlights.\nTwo drives this time.",
+                Brief = "Curtains swallow sound and stop flashlights. Two drives this time.\nThe exit room has a door, and the guard beside it will hear it creak.",
                 StartPebbles = 1,
                 Map = new[]
                 {
@@ -150,7 +150,7 @@ namespace Echo
                     "#..o....#....,,B,,,..........#",
                     "#.......::::.,,,,,,....C.....#",
                     "#.......#....,,,,,,..........#",
-                    "#..*....#..........#####:#####",
+                    "#..*....#..........#####+#####",
                     "#.......####..2....#......X..#",
                     "#.......o..........:.........#",
                     "##############################",

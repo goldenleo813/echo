@@ -87,6 +87,35 @@ namespace Echo
         public static AudioClip Thrum() => Build("thrum", 0.4f, (t, u) =>
             (Sine(48f, t) + Square(96f, t) * 0.35f) * Mathf.Sin(Mathf.PI * u) * 0.35f);
 
+        // A door: a rising wooden creak, and a dull thud as it shuts.
+        public static AudioClip Creak()
+        {
+            float phase = 0f;
+            return Build("creak", 0.55f, (t, u) =>
+            {
+                phase += 2f * Mathf.PI * (140f + 220f * u + Mathf.Sin(t * 37f) * 30f) / Rate;
+                float grain = Mathf.Max(0f, Mathf.Sin(t * 2f * Mathf.PI * 55f));
+                return (Mathf.Sin(phase) * 0.6f + Noise() * 0.25f) * grain * Mathf.Sin(Mathf.PI * u) * 0.32f;
+            });
+        }
+
+        public static AudioClip Thud() => Build("thud", 0.35f, (t, u) =>
+            (Sine(Mathf.Lerp(110f, 55f, u), t) * 0.8f + Noise() * Decay(40f, u) * 0.5f) * Decay(9f, u) * 0.55f);
+
+        // A steam vent: filtered noise that swells and fades over the length of one burst.
+        public static AudioClip Hiss(float seconds)
+        {
+            float lp = 0f, hp = 0f, prev = 0f;
+            return Build("hiss", seconds, (t, u) =>
+            {
+                float n = Noise();
+                hp = 0.9f * (hp + n - prev); prev = n;
+                lp += (hp - lp) * 0.55f;
+                float swell = Mathf.Sin(Mathf.PI * u);
+                return lp * Mathf.Sqrt(swell) * (0.85f + 0.15f * Mathf.Sin(t * 23f)) * 0.5f;
+            });
+        }
+
         public static AudioClip Beep(string name, float hz) => Build(name, 0.35f, (t, u) => (Sine(hz, t) + Sine(hz * 1.5f, t) * 0.25f) * Decay(10f, u) * 0.18f);
 
         public static AudioClip Huh() => Sweep("huh", 0.32f, 330f, 520f, 2.5f, 0.32f, square: true);

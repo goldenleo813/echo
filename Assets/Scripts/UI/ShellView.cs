@@ -120,7 +120,7 @@ namespace Echo
                     break;
                 case GameState.Playing:
                     missionLabel.text = $"<color=#{Palette.Html(Palette.TextDim)}>0{director.MissionIndex + 1}</color>  {m.Name}";
-                    hint.text = m.Brief.Replace("\n", "  ");
+                    hint.text = m.Brief;
                     hintTimer = director.Attempts > 1 ? 4f : 12f;
                     break;
                 case GameState.Complete:

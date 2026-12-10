@@ -4,7 +4,7 @@ using UnityEngine;
 
 namespace Echo
 {
-    // A* over walkable tiles (8-way, no corner cutting), then string-pulled so guards walk in straight lines.
+    // A* over walkable tiles, doors included (8-way, no corner cutting), then string-pulled so guards walk in straight lines.
     [NoAutoStaticsCleanup]
     public static class GridPath
     {
@@ -16,7 +16,7 @@ namespace Echo
 
         public static List<Vector2Int> FindTiles(Level level, Vector2Int from, Vector2Int to)
         {
-            if (!level.Walkable(to) || !level.Walkable(from)) return null;
+            if (!level.PathWalkable(to) || !level.PathWalkable(from)) return null;
             int w = level.Width, n = w * level.Height;
             var g = new float[n];
             var came = new int[n];
@@ -39,8 +39,8 @@ namespace Echo
                 for (int d = 0; d < Dirs.Length; d++)
                 {
                     var np = cp + Dirs[d];
-                    if (!level.Walkable(np)) continue;
-                    if (d >= 4 && (!level.Walkable(cp.x + Dirs[d].x, cp.y) || !level.Walkable(cp.x, cp.y + Dirs[d].y))) continue;
+                    if (!level.PathWalkable(np)) continue;
+                    if (d >= 4 && (!level.PathWalkable(cp.x + Dirs[d].x, cp.y) || !level.PathWalkable(cp.x, cp.y + Dirs[d].y))) continue;
                     int ni = np.y * w + np.x;
                     if (closed[ni]) continue;
                     float cost = g[cur] + (d >= 4 ? 1.4142f : 1f);

@@ -10,6 +10,11 @@ namespace Echo
         public static readonly Color Void = Hex(0x04050B);
         public static readonly Color Wave = Hex(0x7DF9FF);
         public static readonly Color WaveDeep = Hex(0x1E6F8C);
+        public static readonly Color Trough = Hex(0x5A5CFF);      // the low-pressure half of a wave
+        public static readonly Color Heard = Hex(0xFFA43A);       // your sound, where it is loud enough for a guard
+        public static readonly Color Static = Hex(0xB8C4D6);      // cover noise: where quiet sounds are drowned out
+        public static readonly Color Door = Hex(0xC9A27A);
+        public static readonly Color Vent = Hex(0xDDF4FF);
         public static readonly Color WallLit = Hex(0xA9C2FF);
         public static readonly Color WallMemory = Hex(0x1A2340);
         public static readonly Color Carpet = Hex(0x8C5A7A);

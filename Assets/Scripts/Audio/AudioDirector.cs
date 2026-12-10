@@ -32,6 +32,7 @@ namespace Echo
         [Range(0f, 1f)] public float ambientVolume = 0.55f;
         public int voices = 16;
 
+        AudioClip creak, thud, hiss;
         AudioClip stepFloor, stepCarpet, stepGrate, stepCurtain, guardStep, clap, clink, thrum, beepData, beepExit,
                   huh, alarm, caught, pickup, exitOpen, complete, start, click, ambient;
         AudioSource[] pool;
@@ -51,6 +52,9 @@ namespace Echo
             clap = SynthSfx.Clap();
             clink = SynthSfx.Clink();
             thrum = SynthSfx.Thrum();
+            creak = SynthSfx.Creak();
+            thud = SynthSfx.Thud();
+            hiss = SynthSfx.Hiss(StealthSim.VentBurst);
             beepData = SynthSfx.Beep("beep_data", 1568f);
             beepExit = SynthSfx.Beep("beep_exit", 784f);
             huh = SynthSfx.Huh();
@@ -117,6 +121,9 @@ namespace Echo
                 case SoundKind.Clap: clip = clap; gain = 1f; break;
                 case SoundKind.Pebble: clip = clink; gain = 1f; break;
                 case SoundKind.Machine: clip = thrum; gain = 0.35f; break;
+                case SoundKind.DoorOpen: clip = creak; gain = 0.8f; break;
+                case SoundKind.DoorClose: clip = thud; gain = 0.8f; break;
+                case SoundKind.Vent: clip = hiss; gain = 0.9f; break;
                 case SoundKind.Beacon: clip = e.Strength > 0.2f && e.Strength < 0.3f ? beepData : beepExit; gain = 0.6f; break;
                 default: return;
             }

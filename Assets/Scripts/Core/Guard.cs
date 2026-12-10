@@ -213,14 +213,10 @@ namespace Echo
             else Detection = Mathf.Max(0f, Detection - 0.4f * dt);
         }
 
-        // Machines drown out quieter sounds near them.
-        float Masking()
-        {
-            float m = 0f;
-            foreach (var t in Sim.Level.Machines)
-                m += 0.11f * Mathf.Exp(-(Sim.Level.TileCenter(t) - Position).magnitude / 2.0f);
-            return m;
-        }
+        // Loud steady noise (machines, vents) drowns out quieter sounds: it is measured in the Cover field,
+        // so a hissing vent masks round corners and not through walls, like real noise.
+        public float Masking => Sim.MaskingAt(Position);
+        public float Threshold => HearingThreshold + Masking;
 
         void Hear(float dt)
         {
@@ -232,7 +228,7 @@ namespace Echo
             // Precedence: the first sound to arrive is the one you place. For a moment afterwards
             // quieter sounds (its own echoes, mostly) don't register as new.
             float sinceHeard = Sim.Time - lastHeardTime;
-            float threshold = HearingThreshold + Masking();
+            float threshold = Threshold;
             if (sinceHeard < 2.5f) threshold = Mathf.Max(threshold, lastHeardLoudness * 0.8f * (1f - sinceHeard / 2.5f));
 
             if (pendingTimer > 0f)

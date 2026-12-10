@@ -62,7 +62,7 @@ namespace Echo.EditorTools
             shell.clapLabel = Label(r, "Clap", "CLAP  READY", 26, Palette.Wave, new Vector2(1, 1), new Vector2(-400, -26), new Vector2(400, 40), TextAlignmentOptions.Right);
             shell.sneakLabel = Label(r, "Sneak", "SNEAKING", 26, Palette.TextDim, new Vector2(0, 0), new Vector2(44, 30), new Vector2(400, 40), TextAlignmentOptions.Left);
             shell.sneakLabel.alpha = 0f;
-            shell.hint = Label(r, "Hint", "", 26, Palette.TextDim, new Vector2(0.5f, 0), new Vector2(0, 26), new Vector2(1500, 40), TextAlignmentOptions.Center);
+            shell.hint = Label(r, "Hint", "", 22, Palette.TextDim, new Vector2(0.5f, 0), new Vector2(0, 30), new Vector2(1700, 60), TextAlignmentOptions.Center);
             shell.pauseButton = Button(r, "Pause Button", "II", new Vector2(1, 1), new Vector2(-62, -50), new Vector2(76, 76), 32);
         }
 

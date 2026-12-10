@@ -27,6 +27,32 @@ namespace Echo.Tests
             return peak;
         }
 
+        // Two sounds pass straight through each other: where they overlap the pressure is just their sum,
+        // reinforcing where crest meets crest and cancelling where crest meets trough, and each ring
+        // carries on afterwards exactly as if the other had never been there.
+        [Test]
+        public void Waves_PassThroughEachOther_AndAddUp()
+        {
+            Vector2 a = new Vector2(-4f, 0f), b = new Vector2(4f, 0f);
+            var onlyA = Open(); onlyA.AddImpulse(a, 1f);
+            var onlyB = Open(); onlyB.AddImpulse(b, 1f);
+            var both = Open(); both.AddImpulse(a, 1f); both.AddImpulse(b, 1f);
+            float worst = 0f, biggest = 0f;
+            for (int s = 0; s < 60; s++)
+            {
+                onlyA.Step(Dt); onlyB.Step(Dt); both.Step(Dt);
+                for (int x = -6; x <= 6; x++)
+                {
+                    var p = new Vector2(x, 0.5f);
+                    float sum = onlyA.Pressure(p) + onlyB.Pressure(p);
+                    worst = Mathf.Max(worst, Mathf.Abs(both.Pressure(p) - sum));
+                    biggest = Mathf.Max(biggest, Mathf.Abs(sum));
+                }
+            }
+            Assert.That(biggest, Is.GreaterThan(0.05f));
+            Assert.That(worst, Is.LessThan(biggest * 1e-4f), "superposition");
+        }
+
         [Test]
         public void SchemeIsStable_AtTheGameSettings()
         {

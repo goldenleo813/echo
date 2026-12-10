@@ -4,11 +4,13 @@ using UnityEngine;
 
 namespace Echo
 {
-    public enum Tile : byte { Floor, Wall, Carpet, Grate, Curtain, Machine }
+    public enum Tile : byte { Floor, Wall, Carpet, Grate, Curtain, Machine, Door, Vent }
 
     // A tile map parsed from ASCII. One tile is one world unit; the level is centred on the origin.
     //   #  wall          .  floor          ,  carpet (quiet)     =  metal grate (loud)
     //   :  curtain (walkable, soaks up sound, blocks sight)       M  machine (solid, noisy)
+    //   +  door (solid while closed; guards and you open it by walking up to it)
+    //   V  steam vent (solid; hisses loudly every few seconds, drowning out quieter sounds)
     //   P  player start  X  exit           *  data drive         o  pebble
     //   A-H guard spawn  a-z (not o), 0-9  waypoint marks (all of these are floor)
     public sealed class Level
@@ -22,11 +24,14 @@ namespace Echo
         public readonly List<Vector2Int> Objectives = new List<Vector2Int>();
         public readonly List<Vector2Int> Pebbles = new List<Vector2Int>();
         public readonly List<Vector2Int> Machines = new List<Vector2Int>();
+        public readonly List<Vector2Int> Doors = new List<Vector2Int>();
+        public readonly List<Vector2Int> Vents = new List<Vector2Int>();
+        bool[] doorOpen;                          // per tile; only meaningful on door tiles
         public readonly Dictionary<char, Vector2Int> Marks = new Dictionary<char, Vector2Int>();
 
         public Vector2 Origin => new Vector2(-Width * 0.5f, -Height * 0.5f);
 
-        Level(int w, int h) { Width = w; Height = h; tiles = new Tile[w * h]; }
+        Level(int w, int h) { Width = w; Height = h; tiles = new Tile[w * h]; doorOpen = new bool[w * h]; }
 
         // rows[0] is the top row of the map.
         public static Level Parse(string[] rows)
@@ -50,6 +55,8 @@ namespace Echo
                         case '=': t = Tile.Grate; break;
                         case ':': t = Tile.Curtain; break;
                         case 'M': t = Tile.Machine; level.Machines.Add(p); break;
+                        case '+': t = Tile.Door; level.Doors.Add(p); break;
+                        case 'V': t = Tile.Vent; level.Vents.Add(p); break;
                         case 'P': level.PlayerStart = p; start = true; break;
                         case 'X': level.Exit = p; exit = true; break;
                         case '*': level.Objectives.Add(p); break;
@@ -69,9 +76,23 @@ namespace Echo
 
         public Tile At(int x, int y) => x < 0 || y < 0 || x >= Width || y >= Height ? Tile.Wall : tiles[y * Width + x];
         public Tile At(Vector2Int p) => At(p.x, p.y);
-        public bool Walkable(int x, int y) { var t = At(x, y); return t != Tile.Wall && t != Tile.Machine; }
+        // Right now: closed doors are solid.
+        public bool Walkable(int x, int y)
+        {
+            var t = At(x, y);
+            return t == Tile.Door ? doorOpen[y * Width + x] : t != Tile.Wall && t != Tile.Machine && t != Tile.Vent;
+        }
         public bool Walkable(Vector2Int p) => Walkable(p.x, p.y);
-        public bool BlocksSight(int x, int y) { var t = At(x, y); return t == Tile.Wall || t == Tile.Machine || t == Tile.Curtain; }
+        // For planning routes: a door is a way through, because whoever reaches it opens it.
+        public bool PathWalkable(int x, int y) { var t = At(x, y); return t == Tile.Door || Walkable(x, y); }
+        public bool PathWalkable(Vector2Int p) => PathWalkable(p.x, p.y);
+        public bool BlocksSight(int x, int y)
+        {
+            var t = At(x, y);
+            return t == Tile.Wall || t == Tile.Machine || t == Tile.Vent || t == Tile.Curtain || (t == Tile.Door && !doorOpen[y * Width + x]);
+        }
+        public bool IsDoorOpen(Vector2Int p) => At(p) == Tile.Door && doorOpen[p.y * Width + p.x];
+        internal void SetDoor(Vector2Int p, bool open) { if (At(p) == Tile.Door) doorOpen[p.y * Width + p.x] = open; }
 
         public Vector2 TileCenter(Vector2Int p) => Origin + new Vector2(p.x + 0.5f, p.y + 0.5f);
         public Vector2Int TileOf(Vector2 world)
@@ -84,7 +105,7 @@ namespace Echo
         // Grid traversal (Amanatides & Woo) from a to b; true when no sight-blocking tile is crossed.
         // The tiles holding the two end points do not count, so a guard standing in a curtain can still see out.
         public bool LineOfSight(Vector2 a, Vector2 b) => Traverse(a, b, BlocksSight);
-        public bool ClearPath(Vector2 a, Vector2 b) => Traverse(a, b, (x, y) => !Walkable(x, y));
+        public bool ClearPath(Vector2 a, Vector2 b) => Traverse(a, b, (x, y) => !PathWalkable(x, y));
 
         bool Traverse(Vector2 a, Vector2 b, Func<int, int, bool> blocked)
         {
@@ -107,7 +128,7 @@ namespace Echo
             return true;
         }
 
-        // Push a circle out of solid tiles (walls and machines).
+        // Push a circle out of solid tiles (walls, machines, vents, closed doors).
         public Vector2 Collide(Vector2 pos, float radius)
         {
             for (int iter = 0; iter < 3; iter++)
@@ -129,7 +150,8 @@ namespace Echo
             return pos;
         }
 
-        // The acoustic grid for this level: walls and machines are solid, curtains damp.
+        // The acoustic grid for this level: walls, machines, vents and closed doors are solid, curtains damp.
+        // Doors start closed; StealthSim opens and closes their cells as they swing.
         public WaveField BuildField(int substeps = 3)
         {
             var f = new WaveField(Width * CellsPerTile, Height * CellsPerTile, 1f / CellsPerTile, Origin, 12f, substeps);
@@ -141,7 +163,7 @@ namespace Echo
                         for (int cx = 0; cx < CellsPerTile; cx++)
                         {
                             int fx = x * CellsPerTile + cx, fy = y * CellsPerTile + cy;
-                            if (t == Tile.Wall || t == Tile.Machine) f.SetSolid(fx, fy, true);
+                            if (t == Tile.Wall || t == Tile.Machine || t == Tile.Vent || t == Tile.Door) f.SetSolid(fx, fy, true);
                             else if (t == Tile.Curtain) f.SetDamping(fx, fy, 45f);
                         }
                 }
@@ -151,12 +173,21 @@ namespace Echo
                 for (int x = 0; x < f.Width; x++)
                 {
                     if (f.IsSolid(x, y)) continue;
-                    if (f.IsSolid(x - 1, y) || f.IsSolid(x + 1, y) || f.IsSolid(x, y - 1) || f.IsSolid(x, y + 1))
+                    bool Hard(int cx, int cy) => f.IsSolid(cx, cy) && At(cx / CellsPerTile, cy / CellsPerTile) != Tile.Door;
+                    if (Hard(x - 1, y) || Hard(x + 1, y) || Hard(x, y - 1) || Hard(x, y + 1))
                         f.AddDamping(x, y, WallAbsorption);
-                    else if (f.IsSolid(x - 2, y) || f.IsSolid(x + 2, y) || f.IsSolid(x, y - 2) || f.IsSolid(x, y + 2))
+                    else if (Hard(x - 2, y) || Hard(x + 2, y) || Hard(x, y - 2) || Hard(x, y + 2))
                         f.AddDamping(x, y, WallAbsorption * 0.5f);     // graded, so the layer itself doesn't reflect
                 }
             return f;
+        }
+
+        // Every solver cell of one tile, for opening and closing doors in the wave fields.
+        public void SetTileSolid(WaveField f, Vector2Int p, bool solid)
+        {
+            for (int cy = 0; cy < CellsPerTile; cy++)
+                for (int cx = 0; cx < CellsPerTile; cx++)
+                    f.SetSolid(p.x * CellsPerTile + cx, p.y * CellsPerTile + cy, solid);
         }
     }
 }

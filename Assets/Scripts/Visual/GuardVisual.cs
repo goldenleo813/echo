@@ -6,6 +6,8 @@ namespace Echo
 {
     public class GuardVisual : MonoBehaviour
     {
+        void OnDestroy() { if (ghost != null) Destroy(ghost.gameObject); }
+
         public Transform body, notch;
         public SpriteRenderer[] tinted;
         public SpriteRenderer halo, detectRing;
@@ -17,6 +19,10 @@ namespace Echo
         Guard guard;
         Mesh mesh;
         float visible, iconPop;
+        SpriteRenderer ghost;                 // blind guards: where you last saw one, fading as that gets old
+        Vector2 ghostPos;
+        float ghostAge = 99f;
+        const float GhostLife = 8f;
         GuardState shownState;
         const int Rays = 28;
         readonly Vector3[] verts = new Vector3[Rays + 2];
@@ -34,6 +40,14 @@ namespace Echo
             shownState = g.State;
             icon.alpha = 0f;
             visible = g.Kind == GuardKind.Flashlight ? 1f : 0f;
+            if (ghost != null) Destroy(ghost.gameObject);
+            if (g.Kind == GuardKind.Blind)
+            {
+                ghost = Instantiate(halo, transform.parent);
+                ghost.name = "Last Seen";
+                ghost.transform.localScale = halo.transform.lossyScale * 0.8f;
+                ghost.sortingOrder = halo.sortingOrder - 1;
+            }
             Refresh(0f);
         }
 
@@ -53,6 +67,14 @@ namespace Echo
             var baseColor = alarmed ? Palette.Danger : flash ? Palette.Flashlight : Palette.Blind;
             foreach (var r in tinted) r.color = Palette.WithAlpha(baseColor, visible);
             halo.color = Palette.WithAlpha(baseColor, 0.35f * visible);
+            if (ghost != null)
+            {
+                if (visible > 0.5f) { ghostPos = pos; ghostAge = 0f; }
+                else ghostAge += dt;
+                ghost.transform.position = ghostPos;
+                float a = Mathf.Clamp01(1f - ghostAge / GhostLife) * Mathf.Clamp01(1f - visible * 2f);
+                ghost.color = Palette.WithAlpha(Palette.Blind, 0.45f * a * (0.75f + 0.25f * Mathf.Sin(Time.time * 3f)));
+            }
 
             detectRing.enabled = guard.Detection > 0.01f;
             detectRing.color = Palette.WithAlpha(Palette.Danger, 0.25f + 0.6f * guard.Detection);
