@@ -4,6 +4,8 @@ A top-down stealth game set in pitch darkness. **You can only see what you can h
 
 Every footstep, clap and thrown pebble is a real sound wave. It spreads across the floor, bounces off walls, bends round corners and soaks into curtains. Walls show up only where sound touches them. Guards hear exactly the same waves you see.
 
+**▶ Play in your browser: [goldenleo813.itch.io/echo](https://goldenleo813.itch.io/echo)**
+
 ![A pebble draws a guard off his post](docs/images/lure.png)
 
 ## How it plays
